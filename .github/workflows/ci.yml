@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  vector-tests:
+    name: vector tests (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the tests with sanitizers
+        working-directory: Dynamic Vector Implementation
+        run: make test CXX=${{ matrix.compiler }}
+      - name: Build the demo
+        working-directory: Dynamic Vector Implementation
+        run: make demo CXX=${{ matrix.compiler }} && ./demo
+
+  other-projects-compile:
+    name: student-course and e-commerce compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Student-Course Management System
+        working-directory: Student-Course Management System
+        run: g++ -std=c++17 -Wall -Wextra main.cpp -o app && ./app > /dev/null
+      - name: E-Commerce Backend System
+        working-directory: E-Commerce Backend System
+        run: g++ -std=c++17 -Wall -Wextra main.cpp -o app && ./app > /dev/null

@@ -1,29 +1,32 @@
+// Small demo of vector<T>. The tests live in tests.cpp (`make test`).
+
 #include "vector.h"
-#include "tests.cpp"
+
+#include <algorithm>
+#include <iostream>
+#include <string>
 
 int main() {
-    test::default_allocator();
-    test::sized_allocator();
-    test::random_access();
-    test::sized_value_allocator();
-    test::front_back();
-    test::front_back_const();
-    test::print_vector();
-    test::begin_end();
-    test::push_back();
-    test::pop_back();
-    test::clear();
-    test::resize();
-    test::reserve();
-    test::shrink_to_fit();
-    test::binary_search();
+    vector<std::string> words{"delta", "alpha", "charlie"};
+    words.push_back("bravo");
+    words.insert(words.begin(), "echo");
+    std::sort(words.begin(), words.end());
+    std::cout << "sorted: " << words << '\n';
 
-    // testez push_back()
-    //v.push_back(5);
-    //v.push_back(3);
-    //std::cout << "front: " << v.front() << std::endl;
-    //std::cout << v.back() << std::endl;
-    // v.front() = 7;
-    // std::cout << v.front() << std::endl;
+    words.erase(words.begin() + 1);  // removes "bravo"
+    std::cout << "after erase: " << words << " (size " << words.size()
+              << ", capacity " << words.capacity() << ")\n";
+
+    vector<int> numbers;
+    for (int i = 1; i <= 10; ++i) {
+        numbers.push_back(i * i);
+    }
+    std::cout << "squares: " << numbers << '\n';
+    std::cout << "index of 49: " << numbers.binary_search(49) << '\n';
+    std::cout << "index of 50: " << numbers.binary_search(50) << '\n';
+
+    vector<int> copy = numbers;  // deep copy
+    copy.resize(3);
+    std::cout << "copy resized: " << copy << ", original still has " << numbers.size() << " elements\n";
     return 0;
 }

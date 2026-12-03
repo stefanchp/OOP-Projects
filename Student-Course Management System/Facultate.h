@@ -50,9 +50,32 @@ public:
         studenti_.push_back(std::move(student)); 
     }
 
-    int get_numar_studenti()
+    int get_numar_studenti() const
     {
-        return studenti_.size();
+        return static_cast<int>(studenti_.size());
+    }
+
+    // Media facultatii: media aritmetica a mediilor studentilor cu cel putin un curs promovat.
+    double calcul_medie_facultate() const {
+        double suma = 0.0;
+        int numar_studenti_cu_medie = 0;
+        for (const auto& student : studenti_) {
+            double medie = student.calcul_medie_generala();
+            if (medie > 0.0) {
+                suma += medie;
+                ++numar_studenti_cu_medie;
+            }
+        }
+        return (numar_studenti_cu_medie > 0) ? (suma / numar_studenti_cu_medie) : 0.0;
+    }
+
+    // Studentul cu cea mai mare medie; nullptr daca facultatea nu are studenti.
+    const Student* cel_mai_bun_student() const {
+        auto it = std::max_element(studenti_.begin(), studenti_.end(),
+                                   [](const Student& a, const Student& b) {
+                                       return a.calcul_medie_generala() < b.calcul_medie_generala();
+                                   });
+        return (it != studenti_.end()) ? &*it : nullptr;
     }
 
 
@@ -60,6 +83,11 @@ public:
         os << "Facultate: " << facultate.nume_facultate_ << "\n";
         os << "----------------------------------------------------------\n";
         os << "Numar studenti: " << facultate.studenti_.size() << "\n";
+        os << "Media facultatii: " << facultate.calcul_medie_facultate() << "\n";
+        if (const Student* cel_mai_bun = facultate.cel_mai_bun_student()) {
+            os << "Cel mai bun student: " << cel_mai_bun->get_nume()
+               << " (media " << cel_mai_bun->calcul_medie_generala() << ")\n";
+        }
         for (const auto& student : facultate.studenti_) {
             os << student << "---------------------\n";
         }
